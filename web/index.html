@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>引号字体修复器 · Word 中文引号</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6bed'/%3E%3Cpath d='M13 12h-1.6A3.4 3.4 0 0 0 8 15.4v1A3.4 3.4 0 0 0 11.4 20H13M23 12h-1.6A3.4 3.4 0 0 0 18 15.4v1A3.4 3.4 0 0 0 21.4 20H23' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f9;
+  --surface:#ffffff;
+  --surface-2:#fafbfc;
+  --line:#e6e8ee;
+  --line-2:#d3d8e2;
+  --text:#1b1f2a;
+  --text-2:#58627a;
+  --text-3:#8b95ab;
+  --brand:#2f6bed;
+  --brand-soft:#eef3fe;
+  --brand-line:#c4d6fb;
+  --ok:#12a06a;
+  --ok-soft:#eaf8f2;
+  --ok-line:#bfe8d7;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(20,28,50,.04),0 8px 28px -16px rgba(20,28,50,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;line-height:1.65;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:36px 28px 56px}
+
+/* ===== 头部 ===== */
+header{margin-bottom:26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{
+  width:40px;height:40px;border-radius:12px;flex:none;
+  background:var(--brand);display:grid;place-items:center;
+  box-shadow:0 4px 12px -4px rgba(47,107,237,.5);
+}
+.ttl h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.2px}
+.ttl p{margin:1px 0 0;font-size:13.5px;color:var(--text-2)}
+.privacy{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  font-size:12.5px;color:var(--text-3);
+  background:var(--surface);border:1px solid var(--line);
+  padding:6px 12px;border-radius:999px;white-space:nowrap;
+}
+.privacy svg{flex:none}
+
+/* ===== 主卡片 ===== */
+.panel{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:26px 28px 28px;
+}
+
+/* 上传区 */
+.drop{
+  border:1.5px dashed var(--line-2);border-radius:var(--radius-sm);
+  padding:26px 20px;text-align:center;cursor:pointer;
+  background:var(--surface-2);transition:border-color .16s,background .16s;
+}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop .row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+/* 已选文件后压缩上传区，把空间让给文件列表 */
+.drop.has-file{padding:13px 18px;background:#fff;border-color:var(--line)}
+.drop.has-file svg{width:19px;height:19px}
+.drop.has-file .t{font-size:13px;font-weight:500;color:var(--text-2)}
+.drop.has-file .s{display:none}
+.drop.has-file .pick{padding:6px 13px;font-size:12.5px;background:#fff;color:var(--brand);border:1px solid var(--brand-line)}
+.drop svg{color:var(--text-3);flex:none}
+.drop:hover svg,.drop.over svg{color:var(--brand)}
+.drop .t{font-size:14.5px;font-weight:550;color:var(--text)}
+.drop .s{font-size:12.5px;color:var(--text-3);margin:0}
+.drop .pick{
+  display:inline-block;padding:9px 20px;border-radius:8px;
+  background:var(--brand);color:#fff;font-size:13.5px;font-weight:550;
+  white-space:nowrap;
+}
+
+/* 文件列表 */
+.files{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.files:empty{display:none}
+.file{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);font-size:13.5px;
+}
+.file .ic{color:var(--brand);flex:none;display:flex}
+.file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .sz{font-size:12px;color:var(--text-3);flex:none;font-variant-numeric:tabular-nums}
+.file .rm{
+  flex:none;width:26px;height:26px;border-radius:7px;border:none;
+  background:transparent;color:var(--text-3);cursor:pointer;
+  font-size:17px;line-height:1;display:grid;place-items:center;padding:0;
+}
+.file .rm:hover{background:#fdeeee;color:#d14343}
+
+/* ===== 设置行 ===== */
+.settings{
+  display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;
+  margin-top:20px;padding-top:20px;border-top:1px solid var(--line);
+}
+.field{flex:1 1 0;min-width:0}
+.field label{
+  display:block;font-size:12.5px;font-weight:550;color:var(--text-2);
+  margin-bottom:6px;
+}
+.field .sub{
+  display:block;font-size:12px;color:var(--text-3);margin-top:5px;
+  min-height:18px;line-height:1.5;
+}
+.control{
+  width:100%;appearance:none;-webkit-appearance:none;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b95ab' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  border:1px solid var(--line-2);border-radius:9px;
+  color:var(--text);font-size:13.5px;font-family:inherit;
+  padding:10px 34px 10px 13px;cursor:pointer;
+  transition:border-color .14s,box-shadow .14s;
+}
+.control:hover:not(:disabled){border-color:#b9c2d2}
+.control:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.control:disabled{background:#f2f4f7;color:var(--text-3);cursor:not-allowed;opacity:.75}
+
+/* 勾选项：单独一行，靠左对齐 */
+.checkrow{
+  display:flex;align-items:center;justify-content:flex-start;
+  gap:12px;flex-wrap:wrap;margin-top:14px;
+}
+.checks{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.chk{
+  display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);
+  cursor:pointer;padding:9px 13px;border-radius:9px;border:1px solid var(--line);
+  background:#fff;user-select:none;transition:border-color .14s,background .14s;
+  white-space:nowrap;
+}
+.chk:hover{border-color:var(--line-2)}
+.chk.on{color:var(--text);border-color:var(--brand-line);background:var(--brand-soft)}
+.chk .bx{
+  width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line-2);
+  display:grid;place-items:center;flex:none;background:#fff;
+}
+.chk.on .bx{background:var(--brand);border-color:var(--brand)}
+.chk.on .bx::after{content:"";width:4px;height:7px;border:solid #fff;border-width:0 1.7px 1.7px 0;transform:rotate(42deg) translate(-1px,-1px)}
+
+/* ===== 操作行 ===== */
+.action{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:22px;padding-top:20px;border-top:1px solid var(--line);
+}
+.go{
+  flex:0 0 auto;min-width:230px;padding:13px 32px;border:none;border-radius:10px;
+  cursor:pointer;font-size:15px;font-weight:600;font-family:inherit;
+  background:var(--brand);color:#fff;
+  transition:background .15s,transform .08s;
+  box-shadow:0 4px 14px -6px rgba(47,107,237,.6);
+}
+.go:hover:not(:disabled){background:#255ad6}
+.go:active:not(:disabled){transform:translateY(1px)}
+.go:disabled{background:#dfe3ec;color:#9aa3b8;cursor:not-allowed;box-shadow:none}
+.go.loading{background:#255ad6}
+
+.bar{flex:1 1 160px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;display:none;min-width:100px}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--brand);transition:width .25s}
+
+/* 结果 */
+.out{
+  flex:1 1 320px;display:none;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:var(--radius-sm);
+  background:var(--ok-soft);border:1px solid var(--ok-line);
+}
+.out.on{display:flex}
+.out .ic{
+  width:28px;height:28px;border-radius:50%;background:#fff;
+  display:grid;place-items:center;flex:none;color:var(--ok);
+  border:1px solid var(--ok-line);
+}
+.out .tx{flex:1;min-width:0}
+.out .tx b{display:block;font-size:13.5px;font-weight:600;color:#0d7d53;line-height:1.4}
+.out .tx span{font-size:12px;color:var(--text-2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl{
+  padding:9px 18px;border-radius:8px;border:none;flex:none;
+  background:var(--ok);color:#fff;font-size:13.5px;font-weight:550;
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.dl:hover{background:#0d8b5c}
+
+/* ===== 统计 ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px}
+.stat .l{font-size:12px;color:var(--text-3);margin-bottom:1px;display:flex;align-items:center;gap:4px}
+.stat .v{font-size:21px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .v.ok{color:var(--ok)}
+.dist{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.disthead{font-size:12.5px;color:var(--text-3);flex:0 0 auto;margin-right:2px}
+.dchip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12.5px;color:var(--text-2);
+  background:var(--surface-2);border:1px solid var(--line);
+  padding:5px 11px;border-radius:8px;
+}
+.dchip b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.dchip i{width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none}
+.distnote{
+  font-size:12.5px;color:var(--text-2);line-height:1.7;
+  background:var(--brand-soft);border:1px solid var(--brand-line);
+  border-radius:8px;padding:10px 13px;margin:10px 0 0;
+}
+.distnote b{font-weight:600;color:var(--text)}
+
+footer{
+  text-align:center;font-size:12.5px;color:var(--text-3);
+  margin-top:22px;letter-spacing:.3px;
+}
+
+/* ===== 中等屏 ===== */
+@media(max-width:860px){
+  .wrap{padding:28px 18px 46px}
+  .panel{padding:20px}
+  .settings{gap:14px}
+}
+
+/* ===== 手机 ===== */
+@media(max-width:640px){
+  .wrap{padding:22px 14px 40px}
+  header{gap:11px;margin-bottom:20px}
+  .ttl h1{font-size:16.5px}
+  .ttl p{font-size:12.5px}
+  .privacy{margin-left:0;width:100%;justify-content:center}
+  .panel{padding:16px;border-radius:13px}
+  .drop{padding:22px 14px}
+  .drop .row{flex-direction:column;gap:9px}
+  .settings{flex-direction:column;gap:12px}
+  .field{flex:1 1 100%;width:100%}
+  .control{min-height:44px;font-size:14px}
+  .checkrow{justify-content:flex-start;gap:8px}
+  .checks{justify-content:flex-start;width:100%}
+  .chk{min-height:42px;font-size:13px;flex:1 1 calc(50% - 4px);justify-content:center}
+  .action{gap:12px}
+  .go{flex:1 1 100%;min-height:48px;min-width:0}
+  .bar.on,.out.on{flex:1 1 100%}
+  .out.on{flex-direction:column;align-items:stretch}
+  .dl{width:100%;min-height:44px}
+  .dl{order:2}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat .v{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+      <path d="M9 7H7.4A3.4 3.4 0 0 0 4 10.4v1A3.4 3.4 0 0 0 7.4 15H9"></path>
+      <path d="M19 7h-1.6A3.4 3.4 0 0 0 14 10.4v1A3.4 3.4 0 0 0 17.4 15H19"></path>
+    </svg>
+  </div>
+  <div class="ttl">
+    <h1>引号字体修复器</h1>
+    <p>把 Word 里的中文引号从窄的西文字体改回正文字体</p>
+  </div>
+  <div class="privacy">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+    文件只在浏览器内处理，不会上传
+  </div>
+</header>
+
+<div class="panel">
+  <div class="drop" id="drop">
+    <div class="row">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <path d="M17 8l-5-5-5 5"></path><path d="M12 3v13"></path>
+      </svg>
+      <div>
+        <div class="t">点击选择文件，或拖拽到这里</div>
+        <p class="s">一次处理一个 .docx 文档</p>
+      </div>
+      <span class="pick">选择 Word 文档</span>
+    </div>
+  </div>
+  <input type="file" id="picker" accept=".docx" hidden>
+  <div class="files" id="files"></div>
+
+  <div class="settings">
+    <div class="field">
+      <label for="strategy">引号使用哪种字体</label>
+      <select class="control" id="strategy">
+        <option value="auto">按引号内文字自动匹配（推荐）</option>
+        <option value="unify">统一指定字体</option>
+        <option value="para">跟随所在段落正文字体</option>
+      </select>
+      <span class="sub" id="stratDesc">引号内有中文就用中文字体；全是数字或西文时，跟随前面最近中文的字体</span>
+    </div>
+
+    <div class="field f-narrow">
+      <label for="font">指定字体</label>
+      <select class="control" id="font" disabled></select>
+      <span class="sub" id="fontNote">选择「统一指定字体」后可用</span>
+    </div>
+  </div>
+
+  <div class="checkrow">
+    <div class="checks" id="checks"></div>
+  </div>
+
+  <div class="action">
+    <button class="go" id="go" disabled>选择文档后即可开始</button>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="out" id="out">
+      <div class="ic">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5"></path>
+        </svg>
+      </div>
+      <div class="tx"><b>修复完成</b><span id="outMsg"></span></div>
+      <button class="dl" id="dl">下载</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats" style="display:none"></div>
+  <div class="dist" id="dist" style="display:none"></div>
+  <p class="distnote" id="distNote" style="display:none"></p>
+</div>
+
+<footer>© 三场五幕工作室</footer>
+
+</div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="js/xml.js"></script>
+<script src="js/fonts.js"></script>
+<script src="js/resolve.js"></script>
+<script src="js/core.js"></script>
+<script src="js/docx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

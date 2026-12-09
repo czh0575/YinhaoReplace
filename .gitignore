@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 测试与产物
+test_data/
+tests/
+web/test/
+*_test*.py
+test_*.py
+*.docx
+!README.md
+
+# 构建产物
+dist/
+build/
+web/引号字体修复器.html
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
