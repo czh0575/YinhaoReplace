@@ -32,15 +32,33 @@ function isHeaderFooter(name) {
 /**
  * 解析 docx（ArrayBuffer）→ 修复 → 返回新的 ArrayBuffer
  */
+/**
+ * 判断是否为可按文本读写的 XML 部件。
+ *
+ * docx 包里混着两类文件：
+ *  - XML 部件（document.xml / styles.xml / .rels 等）—— 要解析、修改、再序列化
+ *  - 二进制部件（word/media/*.png|jpg|emf、docProps/thumbnail.jpeg 等）
+ *
+ * 二进制部件必须按字节原样搬运。曾因统一用 async('string') 读取，
+ * 导致 UTF-8 解码再编码把 PNG/JPEG 字节改写，Word 打开后图片全部不显示。
+ */
+function isXmlPart(name) {
+  return /\.(xml|rels)$/i.test(name);
+}
+
 async function fixDocxBuffer(arrayBuffer, options = {}) {
   const JSZip = getJSZip();
   const zip = await JSZip.loadAsync(arrayBuffer);
 
-  // 读取所有部件
+  // 读取所有部件 —— XML 用字符串，二进制用 Uint8Array
   const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
   const fileData = new Map();
   for (const n of names) {
-    fileData.set(n, await zip.files[n].async('string'));
+    if (isXmlPart(n)) {
+      fileData.set(n, await zip.files[n].async('string'));
+    } else {
+      fileData.set(n, await zip.files[n].async('uint8array'));
+    }
   }
 
   // styles.xml + theme
@@ -105,8 +123,10 @@ async function fixDocxBuffer(arrayBuffer, options = {}) {
   for (const n of names) {
     if (zip.files[n].dir) continue;
     if (changedParts.has(n)) {
+      // 该部件是 XML 且已被修改 → 序列化新的节点树
       outZip.file(n, serializeWithDecl(fileData.get(n), changedParts.get(n)));
     } else {
+      // 未改动的部件原样搬运；二进制（图片等）此时是 Uint8Array，字节不会变
       outZip.file(n, fileData.get(n));
     }
   }

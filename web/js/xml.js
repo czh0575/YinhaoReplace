@@ -148,14 +148,16 @@ function parseXML(xmlText) {
       // 尾部纯文本
       if (current) {
         const t = xmlText.slice(i);
-        if (t.trim()) current.children.push(makeText(t));
+        if (t.length) current.children.push(makeText(t));
       }
       break;
     }
 
     if (lt > i && current) {
       const raw = xmlText.slice(i, lt);
-      if (raw.trim()) current.children.push(makeText(raw));
+      // 不能用 raw.trim() 判断是否为空 —— 纯空白文本（如 <w:t xml:space="preserve">
+      // 里的空格、制表缩进）必须原样保留，丢了会导致 Word 里排版塌掉。
+      if (raw.length) current.children.push(makeText(raw));
     }
 
     // 注释

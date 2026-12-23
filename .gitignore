@@ -8,7 +8,10 @@ venv/
 # 测试与产物
 test_data/
 tests/
-web/test/
+# web/test/ 只保留内容完整性回归测试（防止图片/空白再次被破坏），
+# 其余截图、下载产物、临时文档全部忽略
+web/test/*
+!web/test/integrity.mjs
 *_test*.py
 test_*.py
 *.docx
